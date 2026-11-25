@@ -31,6 +31,8 @@ spec:
           ports:
             - name: http
               containerPort: 80
+            - name: nginx-status
+              containerPort: 8080
           readinessProbe:
             httpGet:
               path: {{ .Values.healthCheck.path }}
@@ -45,3 +47,15 @@ spec:
             periodSeconds: 10
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
+
+        - name: nginx-exporter
+          image: {{ .Values.exporter.image }}
+          imagePullPolicy: {{ .Values.exporter.pullPolicy }}
+          args:
+            - --nginx.scrape-uri={{ .Values.exporter.scrapeURI }}
+          ports:
+            - name: metrics
+              containerPort: 9113
+              protocol: TCP
+          resources:
+            {{- toYaml .Values.exporter.resources | nindent 12 }}
