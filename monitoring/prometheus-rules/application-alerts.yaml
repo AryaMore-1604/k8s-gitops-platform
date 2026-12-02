@@ -1,0 +1,42 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: capstone-application-alerts
+  namespace: monitoring
+  labels:
+    release: monitoring
+    app: capstone-monitoring
+spec:
+  groups:
+    - name: capstone.application.alerts
+      rules:
+        - alert: ApplicationServiceDown
+          expr: up{namespace="staging",service=~"frontend|order-service|product-service"} == 0
+          for: 1m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Application service target is down"
+            description: "Prometheus cannot scrape {{ $labels.service }} target {{ $labels.instance }} in staging."
+
+        - alert: HighPodCPUUsage
+          expr: |
+            sum by (namespace, pod) (
+              rate(container_cpu_usage_seconds_total{namespace="staging",container!="",container!="POD"}[5m])
+            ) > 0.8
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "High CPU usage detected in pod"
+            description: "Pod {{ $labels.pod }} in {{ $labels.namespace }} is using more than 0.8 CPU cores."
+
+        - alert: KubernetesPodNotReady
+          expr: |
+            kube_pod_status_ready{namespace="staging",condition="true"} == 0
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Kubernetes pod is not ready"
+            description: "Pod {{ $labels.pod }} in namespace {{ $labels.namespace }} has been unready for more than 5 minutes."
