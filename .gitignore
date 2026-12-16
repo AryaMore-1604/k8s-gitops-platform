@@ -19,3 +19,7 @@ crash.*.log
 .vscode/
 .idea/
 .DS_Store
+
+# Jenkins / Pytest
+.pytest_cache/
+test-results/
