@@ -1,6 +1,10 @@
 pipeline {
     agent any
 
+    environment {
+        DOCKERHUB_NAMESPACE = 'aryamore'
+    }
+
     options {
         timestamps()
     }
@@ -48,6 +52,45 @@ pipeline {
                         -v \
                         --junitxml=test-results/order-service.xml
                 '''
+            }
+        }
+
+        stage('Docker Build and Push') {
+            steps {
+                withCredentials([usernamePassword(
+                    credentialsId: 'dockerhub-creds',
+                    usernameVariable: 'DOCKERHUB_USER',
+                    passwordVariable: 'DOCKERHUB_TOKEN'
+                )]) {
+                    sh '''
+                        set -eu
+                        set +x
+
+                        IMAGE_TAG="$GIT_COMMIT"
+
+                        echo "$DOCKERHUB_TOKEN" | docker login \
+                            --username "$DOCKERHUB_USER" \
+                            --password-stdin
+
+                        trap 'docker logout >/dev/null 2>&1 || true' EXIT
+
+                        docker build \
+                            -t "$DOCKERHUB_NAMESPACE/frontend:$IMAGE_TAG" \
+                            -f apps/frontend/Dockerfile apps/frontend
+
+                        docker build \
+                            -t "$DOCKERHUB_NAMESPACE/product-service:$IMAGE_TAG" \
+                            -f apps/product-service/Dockerfile apps/product-service
+
+                        docker build \
+                            -t "$DOCKERHUB_NAMESPACE/order-service:$IMAGE_TAG" \
+                            -f apps/order-service/Dockerfile apps/order-service
+
+                        docker push "$DOCKERHUB_NAMESPACE/frontend:$IMAGE_TAG"
+                        docker push "$DOCKERHUB_NAMESPACE/product-service:$IMAGE_TAG"
+                        docker push "$DOCKERHUB_NAMESPACE/order-service:$IMAGE_TAG"
+                    '''
+                }
             }
         }
     }
