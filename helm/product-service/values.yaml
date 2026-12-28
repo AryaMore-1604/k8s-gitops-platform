@@ -2,7 +2,7 @@ replicaCount: 2
 
 image:
   repository: aryamore/product-service
-  tag: "99344a8f756b39fb195be5856dd33790de788442"
+  tag: "403ffaf4c56649782a68cbf599bdef8e944ad3a9"
   pullPolicy: IfNotPresent
 
 service:
