@@ -2,7 +2,7 @@ replicaCount: 2
 
 image:
   repository: aryamore/order-service
-  tag: "5409e4a71b31a83c49700796606a27af25a614e3"
+  tag: "d8631ab29cc3ceacfd54fab1512792b16c321b25"
   pullPolicy: IfNotPresent
 
 service:
