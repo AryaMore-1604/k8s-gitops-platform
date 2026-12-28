@@ -2,7 +2,7 @@ replicaCount: 2
 
 image:
   repository: aryamore/frontend
-  tag: "d0a7e1192720b774b3adb650ecdf1df06e6faa51"
+  tag: "99344a8f756b39fb195be5856dd33790de788442"
   pullPolicy: IfNotPresent
 
 service:
